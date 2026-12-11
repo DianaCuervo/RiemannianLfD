@@ -4,37 +4,37 @@
     "dataset": "lasa",
     "shape": "Leaf_1",
     "beta_scale": "5",
-    "graph_size": 103,
+    "graph_size": 52,
     "latent_frame": 15.350569152832032,
     "num_queries_answered": 700,
     "latent_metrics": {
-        "MSE_Error": 10.053521707589285,
-        "Radial_Error": 0.00018792723130900413,
-        "Max_Radial": 0.0007045529782772064,
-        "MSE_Mean": 10.053521707589285,
+        "MSE_Error": 10.287881640625,
+        "Radial_Error": 0.00019262320711277425,
+        "Max_Radial": 0.000805253570433706,
+        "MSE_Mean": 10.287881640625,
         "MSE_Std": 0.0,
-        "Radial_Mean": 0.00018792723130900413,
-        "Radial_Std": 0.00016649658209644258
+        "Radial_Mean": 0.00019262320711277425,
+        "Radial_Std": 0.00017455410852562636
     },
     "ambient_metrics": {
-        "Goal_MSE": 0.7346430083484637,
-        "Imitation_MSE": 35.02245459046417,
-        "Imitation_MSE_ArcLength": 20.81058126670693,
-        "Goal_Ori_Angle_deg": 0.7668686586616413,
-        "Imitation_Ori_Angle_deg": 5.309373091829411,
-        "Goal_MSE_Std": 0.8118921109189701,
-        "Imitation_MSE_Std": 26.741727293695448,
-        "Imitation_MSE_ArcLength_Std": 18.088703707973853,
-        "Positional DTW_Distance": 34.09931521229792,
-        "Orientation DTW_Distance": 3.218215890470435
+        "Goal_MSE": 0.7346487522376332,
+        "Imitation_MSE": 36.16643931848341,
+        "Imitation_MSE_ArcLength": 19.993495203121213,
+        "Goal_Ori_Angle_deg": 0.7668730168264516,
+        "Imitation_Ori_Angle_deg": 5.4003483670624215,
+        "Goal_MSE_Std": 0.8118995723518723,
+        "Imitation_MSE_Std": 27.933503867485477,
+        "Imitation_MSE_ArcLength_Std": 17.3079426073551,
+        "Positional DTW_Distance": 33.39936236023955,
+        "Orientation DTW_Distance": 3.1660321356449934
     },
     "off_manifold": {
         "samples_per_path": 200,
         "num_paths": 700,
         "alpha_0.25": {
             "tau": 0.17726922505985687,
-            "paths_pct": 0.0,
-            "points_pct": 0.0
+            "paths_pct": 0.1428571343421936,
+            "points_pct": 0.0014285714132711291
         },
         "alpha_0.5": {
             "tau": 4.70958662385513,
@@ -48,6 +48,6 @@
         }
     },
     "one_off_costs": {
-        "graph_construction_s": 53.74735315400176
+        "graph_construction_s": 13.611409133001871
     }
 }

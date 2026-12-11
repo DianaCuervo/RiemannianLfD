@@ -108,7 +108,7 @@ reactivity:
   at_fraction: [0.3, 0.5, 0.7]  # when the push / goal switch happens, as a fraction of the start-goal distance covered
   disturbance_mm: [0.2, 0.5]    # std of the in-plane ambient noise added to the state at every step
   replan_every: 10              # planners under continuous disturbance replan every N steps (counted from when the plan is available)
-  replan_delay: ['none', 'continue']  # 'none': a replan takes no simulated time; 'continue': it takes floor(ms / sim_period_ms)
+  replan_delay: ["none", "continue"]  # 'none': a replan takes no simulated time; 'continue': it takes floor(ms / sim_period_ms)
                                 #   steps, meanwhile the robot keeps executing the old plan. Each mode is saved separately.
   sim_period_ms: 10             # one simulated step = one 100 Hz control cycle (99 steps ~ 1 s of motion)
   diverge_factor: 2             # a run stops as diverged once |z| > diverge_factor * max |z_train| (counts as a failure)

@@ -1,0 +1,16 @@
+{
+    "shape": "P",
+    "beta_scale": "1",
+    "ambient_metrics": {
+        "Goal_MSE": 1.2425046096839036,
+        "Imitation_MSE": 0.9647799930268444,
+        "Imitation_MSE_ArcLength": 0.8833260708658361,
+        "Goal_Ori_Angle_deg": 19.464051214486133,
+        "Imitation_Ori_Angle_deg": 17.520088703610956,
+        "Goal_MSE_Std": 1.0963456323886696,
+        "Imitation_MSE_Std": 0.6048588714132134,
+        "Imitation_MSE_ArcLength_Std": 0.590694280049553,
+        "Positional DTW_Distance": 7.655491050699748,
+        "Orientation DTW_Distance": 17.281374692506255
+    }
+}

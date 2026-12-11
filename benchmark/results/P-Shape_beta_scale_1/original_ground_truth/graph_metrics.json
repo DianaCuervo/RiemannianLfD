@@ -1,0 +1,53 @@
+{
+    "framework": "Graph",
+    "variant": "default",
+    "dataset": "lasa",
+    "shape": "P",
+    "beta_scale": "1",
+    "graph_size": 121,
+    "latent_frame": 18.179597663879395,
+    "num_queries_answered": 700,
+    "latent_metrics": {
+        "MSE_Error": 62.48712477678571,
+        "Radial_Error": 0.00034527183743193746,
+        "Max_Radial": 0.003126525552943349,
+        "MSE_Mean": 62.48712477678571,
+        "MSE_Std": 0.0,
+        "Radial_Mean": 0.00034527183743193746,
+        "Radial_Std": 0.0004667731700465083
+    },
+    "ambient_metrics": {
+        "Goal_MSE": 1.2423120653347766,
+        "Imitation_MSE": 367.1845123435375,
+        "Imitation_MSE_ArcLength": 367.2125515764439,
+        "Goal_Ori_Angle_deg": 19.46371867503744,
+        "Imitation_Ori_Angle_deg": 30.801149112297853,
+        "Goal_MSE_Std": 1.0963062079927304,
+        "Imitation_MSE_Std": 272.1831412589305,
+        "Imitation_MSE_ArcLength_Std": 288.66027909371667,
+        "Positional DTW_Distance": 141.1904518599695,
+        "Orientation DTW_Distance": 30.0953282963724
+    },
+    "off_manifold": {
+        "samples_per_path": 200,
+        "num_paths": 700,
+        "alpha_0.25": {
+            "tau": -0.28256182457251544,
+            "paths_pct": 38.57143020629883,
+            "points_pct": 2.8685715198516846
+        },
+        "alpha_0.5": {
+            "tau": 4.63496641429647,
+            "paths_pct": 7.285714149475098,
+            "points_pct": 0.5814285278320312
+        },
+        "alpha_0.75": {
+            "tau": 9.552494653165457,
+            "paths_pct": 5.5714287757873535,
+            "points_pct": 0.31285715103149414
+        }
+    },
+    "one_off_costs": {
+        "graph_construction_s": 76.90767984999911
+    }
+}
