@@ -4,10 +4,11 @@ from torchdiffeq import odeint
 
 ###Create LatentODEFunc Class --> OK
 class LatentODEFunc(nn.Module):
-    def __init__(self, latent_dim=3, hidden_dim=256, baumgarte_gamma=10.0):
+    def __init__(self, latent_dim=3, hidden_dim=256, baumgarte_gamma=10.0, tangent_project=False):
         super().__init__()
         self.latent_dim = latent_dim
         self.baumgarte_gamma = baumgarte_gamma  # Stabilization strength
+        self.tangent_project = tangent_project  # Only valid for unit-sphere latents (e.g. main_sphere.py)
 
         # A simple MLP to represent the velocity field f(z, t, goal)
         self.net = nn.Sequential(
@@ -52,7 +53,10 @@ class LatentODEFunc(nn.Module):
         combined = torch.cat([z, p2_ready], dim=-1)
         raw_velocity = self.net(combined)
 
-        # 2. Compute Surface Normal
+        if not self.tangent_project:
+            return raw_velocity
+
+        # 2. Compute Surface Normal (only meaningful when z lives on the unit sphere)
         z_norm = torch.norm(z, dim=-1, keepdim=True).clamp(min=1e-8)
         z_hat = z / z_norm
 
@@ -75,10 +79,10 @@ class LatentODEFunc(nn.Module):
 
 ###Create GoalConditionedNODE Class --> OK
 class GoalConditionedNODE(nn.Module):
-    def __init__(self, latent_dim=2, hidden_dim=256):
+    def __init__(self, latent_dim=2, hidden_dim=256, tangent_project=False):
         super().__init__()
         # Pass the hidden_dim down to the function
-        self.ode_func = LatentODEFunc(latent_dim, hidden_dim)
+        self.ode_func = LatentODEFunc(latent_dim, hidden_dim, tangent_project=tangent_project)
 
     def forward(self, p1, p2, t_steps):
         """

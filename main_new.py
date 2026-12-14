@@ -5,6 +5,8 @@ import copy
 import sys
 import os
 import json
+import random
+import numpy as np
 
 # --- NEW ABSOLUTE IMPORTS ---
 from node.node_model import GoalConditionedNODE
@@ -18,6 +20,18 @@ from node.utils.plots import visualize_metric, plot_latent_dataloader, plot_traj
 from node.training.node_training_new import train_node_energy_goal_imitation_riemannianmse
 from node.utils.logger import ConsoleLogger  # (or wherever you saved it)
 from node.evaluation.node_test import load_trained_node, test_node
+
+
+def set_seed(seed):
+    """Seed Python/NumPy/Torch RNGs for NODE weight init and DataLoader shuffle order.
+    Mirrors vae_main.py's set_seed(); the data split/segmentation itself stays on its own
+    hardcoded seed=42, independent of this."""
+    random.seed(seed)
+    np.random.seed(seed)
+    torch.manual_seed(seed)
+    if torch.cuda.is_available():
+        torch.cuda.manual_seed_all(seed)
+
 
 # Load config files fn
 def load_and_filter_config(file_path, dataset, shape=None):
@@ -59,7 +73,12 @@ def main_original():
     parser.add_argument('--dataset', type=str, required=True, choices=['toy', 'lasa' , 'lerobot'], help="Which dataset to use")
     parser.add_argument('--shape', type=str, default='None', help="Specific shape for LASA (e.g., N, Angle)")
     parser.add_argument('--task', type=str, default='None', help="Specific task for LEROBOT (e.g., pick, place)")
+    parser.add_argument('--seed', type=int, default=0, help="Random seed for model init/training")
+    parser.add_argument('--run_suffix_override', type=str, default=None,
+                         choices=['imitation_only', 'energy_only', 'energy_imitation'],
+                         help="Override node_config.yaml's run_suffix for this run only")
     args = parser.parse_args()
+    set_seed(args.seed)
 
     if args.dataset == 'lasa':
         complement = f"Shape: {args.shape}"
@@ -88,6 +107,8 @@ def main_original():
 
     # Load node_config
     node_cfg = load_and_filter_config('config_files/node_config.yaml', args.dataset, args.shape)
+    if args.run_suffix_override:
+        node_cfg['run_suffix'] = args.run_suffix_override
 
     if args.dataset == 'toy':
         dataset_type = node_cfg['dataset'].get('type', 'UnknownDataset')
@@ -107,6 +128,8 @@ def main_original():
 
     if args.dataset == 'lerobot':
         node_cfg = load_and_filter_config('config_files/node_config.yaml', args.dataset, dataset_task)
+        if args.run_suffix_override:
+            node_cfg['run_suffix'] = args.run_suffix_override
         dataset_type = node_cfg['dataset'].get('type', 'UnknownDataset')
         model_name_template = node_cfg['dataset'].get('model_name', 'NODE_{shape}RiemannianMSE_EGI')
         node_cfg['dataset']['shape_name'] = node_cfg['dataset']['shape_name'].replace('{task}', dataset_task)
@@ -119,6 +142,8 @@ def main_original():
     run_suffix = node_cfg.get('run_suffix')
     if run_suffix:
         model_name = f"{model_name}_{run_suffix}"
+    if args.seed is not None:
+        model_name = f"{model_name}_seed{args.seed}"
 
     node_cfg['dataset']['model_name'] = model_name
 
@@ -278,7 +303,12 @@ def main_iterative_vae():
     parser.add_argument('--shape', type=str, default='None', help="Specific shape for LASA (e.g., N, Angle)")
     parser.add_argument('--task', type=str, default='None', help="Specific task for LEROBOT (e.g., pick, place)")
     parser.add_argument('--beta_scale', type=str, default='1', help='Specific beta scale for VAE (e.g., 1, 5, 10)')
+    parser.add_argument('--seed', type=int, default=0, help="Random seed for model init/training")
+    parser.add_argument('--run_suffix_override', type=str, default=None,
+                         choices=['imitation_only', 'energy_only', 'energy_imitation'],
+                         help="Override node_config.yaml's run_suffix for this run only")
     args = parser.parse_args()
+    set_seed(args.seed)
 
     if args.dataset == 'lasa':
         complement = f"Shape: {args.shape}"
@@ -320,6 +350,8 @@ def main_iterative_vae():
 
     # Load node_config
     node_cfg = load_and_filter_config('config_files/node_config.yaml', args.dataset, args.shape)
+    if args.run_suffix_override:
+        node_cfg['run_suffix'] = args.run_suffix_override
 
     if args.dataset == 'toy':
         dataset_type = node_cfg['dataset'].get('type', 'UnknownDataset')
@@ -341,6 +373,8 @@ def main_iterative_vae():
 
     if args.dataset == 'lerobot':
         node_cfg = load_and_filter_config('config_files/node_config.yaml', args.dataset, dataset_task)
+        if args.run_suffix_override:
+            node_cfg['run_suffix'] = args.run_suffix_override
         dataset_type = node_cfg['dataset'].get('type', 'UnknownDataset')
         model_name_template = node_cfg['dataset'].get('model_name', 'NODE_{shape}RiemannianMSE_EGI')
         node_cfg['dataset']['shape_name'] = node_cfg['dataset']['shape_name'].replace('{task}', dataset_task)
@@ -354,6 +388,8 @@ def main_iterative_vae():
     run_suffix = node_cfg.get('run_suffix')
     if run_suffix:
         model_name = f"{model_name}_{run_suffix}"
+    if args.seed is not None:
+        model_name = f"{model_name}_seed{args.seed}"
 
     node_cfg['dataset']['model_name'] = model_name
 

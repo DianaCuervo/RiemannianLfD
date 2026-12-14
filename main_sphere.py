@@ -91,7 +91,7 @@ def main():
     # Pass the NODE config
     latent_d = node_cfg['architecture']['latent_dim']
     hidden_d = node_cfg['architecture']['hidden_dim']
-    model = GoalConditionedNODE(latent_dim=latent_d, hidden_dim=hidden_d)
+    model = GoalConditionedNODE(latent_dim=latent_d, hidden_dim=hidden_d, tangent_project=True)
     print(f"NODE Model initialized with latent_dim={latent_d} and hidden_dim={hidden_d}")
 
     ### 3. PREPARE DATASETS
