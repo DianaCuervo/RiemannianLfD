@@ -1,0 +1,28 @@
+{
+    "framework": "NODE",
+    "variant": "energy_only_seed42",
+    "device": "cpu",
+    "cpu_threads": 1,
+    "warmup_queries": 10,
+    "per_query": {
+        "n": 700,
+        "median_s": 0.04337790900035543,
+        "q25_s": 0.043186896250063,
+        "q75_s": 0.043618401750109115,
+        "iqr_s": 0.0004315055000461143,
+        "mean_s": 0.0435198721100148,
+        "p95_s": 0.04471322134991169,
+        "max_s": 0.05076452400044218,
+        "total_s": 30.46391047701036,
+        "deadline_miss_pct": {
+            "1ms": 100.0,
+            "10ms": 100.0
+        }
+    },
+    "batched_throughput": {
+        "device": "cpu",
+        "num_queries": 700,
+        "total_s": 0.8293796369998745,
+        "per_query_equivalent_s": 0.0011848280528569636
+    }
+}

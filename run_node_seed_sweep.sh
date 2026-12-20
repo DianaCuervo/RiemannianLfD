@@ -1,20 +1,10 @@
 #!/bin/bash
 
-# NODE seed sweep: for each (shape, beta), trains energy_only and energy_imitation at one fixed
-# seed, benchmarks both variants (standard + reactivity suites, NODE only — graph/stochman don't
-# depend on seed and already have results, so they're skipped here), then rebuilds the
-# "NODE Seed Variance" sheet of Benchmark Tests.xlsx. See .claude/node_seed_sweep_plan.md.
-#
-# Scope (TEMPORARY verification pass): Angle/beta=5, seeds 42 & 123 — Angle/beta=10 has now
-# completed all 3 seeds (42, 123, 2024); this pass gives a beta=5 data point for comparison before
-# committing to the full Angle/Leaf_1/N/Sine x beta{5,10} sweep.
-SHAPES_BETAS=("Angle:5")
+# NODE seed sweep: for each (shape, beta, seed) in RUNS, trains energy_only and energy_imitation,
+# then benchmarks both variants (reactivity + standard suites, NODE only — graph/stochman don't
+# depend on seed, so they're skipped here). Train and benchmark only.
+RUNS=("N:5:2024" "N:10:2024")
 VARIANTS=(energy_only energy_imitation)
-
-SEEDS=(42)
-
-CLAUDE_DIR="/home/acm/Desktop/lsy/.claude"
-SHEET_VENV_PYTHON="$CLAUDE_DIR/sheet_tools/.venv_openpyxl/bin/python"
 
 # Run from the repo root (configs use relative paths) with the geodesic1 env, unless PYTHON is set
 cd "$(dirname "$0")"
@@ -45,54 +35,32 @@ bench() {
     fi
 }
 
-for sb in "${SHAPES_BETAS[@]}"; do
-    shape="${sb%%:*}"
-    beta="${sb##*:}"
-    for seed in "${SEEDS[@]}"; do
-        echo "================================================================="
-        echo "🚀 TRAIN: Shape=$shape Beta=$beta Seed=$seed"
-        echo "================================================================="
-        for variant in "${VARIANTS[@]}"; do
-            train "TRAIN $shape/$beta/$variant/seed$seed" \
-                --dataset lasa --shape "$shape" --beta_scale "$beta" \
-                --seed "$seed" --run_suffix_override "$variant"
-        done
-
-        node_variants=()
-        for variant in "${VARIANTS[@]}"; do
-            node_variants+=("${variant}_seed${seed}")
-        done
-
-        echo "================================================================="
-        echo "🚀 BENCHMARK: Shape=$shape Beta=$beta Seed=$seed"
-        echo "================================================================="
-        bench "BENCH-REACT $shape/$beta/seed$seed" \
+for run in "${RUNS[@]}"; do
+    IFS=: read -r shape beta seed <<< "$run"
+    echo "================================================================="
+    echo "🚀 TRAIN: Shape=$shape Beta=$beta Seed=$seed"
+    echo "================================================================="
+    for variant in "${VARIANTS[@]}"; do
+        train "TRAIN $shape/$beta/$variant/seed$seed" \
             --dataset lasa --shape "$shape" --beta_scale "$beta" \
-            --suite reactivity --node_variants "${node_variants[@]}"
-        bench "BENCH-STD $shape/$beta/seed$seed" \
-            --dataset lasa --shape "$shape" --beta_scale "$beta" \
-            --node_variants "${node_variants[@]}"
+            --seed "$seed" --run_suffix_override "$variant"
     done
+
+    node_variants=()
+    for variant in "${VARIANTS[@]}"; do
+        node_variants+=("${variant}_seed${seed}")
+    done
+
+    echo "================================================================="
+    echo "🚀 BENCHMARK: Shape=$shape Beta=$beta Seed=$seed"
+    echo "================================================================="
+    bench "BENCH-REACT $shape/$beta/seed$seed" \
+        --dataset lasa --shape "$shape" --beta_scale "$beta" \
+        --suite reactivity --node_variants "${node_variants[@]}"
+    bench "BENCH-STD $shape/$beta/seed$seed" \
+        --dataset lasa --shape "$shape" --beta_scale "$beta" \
+        --node_variants "${node_variants[@]}"
 done
-
-# --- Sheet pipeline: refresh goal_success / reactivity_stats for every (shape,beta) with the
-# seed-tagged variants, then rebuild the whole "NODE Seed Variance" sheet from what's on disk.
-# ALL_SEEDS covers every seed trained so far for Angle/beta=5 (just this pass's two).
-ALL_SEEDS=(42 123)
-SHAPES_UNIQ=(Angle)
-BETAS_UNIQ=(5)
-
-for sb in "${SHAPES_BETAS[@]}"; do
-    shape="${sb%%:*}"
-    beta="${sb##*:}"
-    "$PYTHON" "$CLAUDE_DIR/sheet_tools/goal_success_posthoc.py" "$shape" "$beta" --seeds "${ALL_SEEDS[@]}"
-    "$PYTHON" "$CLAUDE_DIR/sheet_tools/reactivity_stats.py" "$shape" "$beta" \
-        "$CLAUDE_DIR/reactivity_stats/${shape}_beta${beta}_seeds_reactivity_stats.json" --seeds "${ALL_SEEDS[@]}"
-done
-
-"$SHEET_VENV_PYTHON" "$CLAUDE_DIR/sheet_tools/write_seed_variance_sheet.py" \
-    "$CLAUDE_DIR/Benchmark Tests.backup_node_seed_sweep.xlsx" \
-    --shapes "${SHAPES_UNIQ[@]}" --betas "${BETAS_UNIQ[@]}" --seeds "${ALL_SEEDS[@]}"
 
 if [ ${#FAILED[@]} -eq 0 ]; then
     echo "🎉 ALL NODE SEED SWEEP RUNS COMPLETED!"

@@ -1,0 +1,51 @@
+{
+    "framework": "NODE",
+    "variant": "energy_imitation_seed123",
+    "model_name": "NODE_lasa_Leaf_1-Shape_beta_scale_10_RiemannianMSE_EGI_energy_imitation_seed123",
+    "dataset": "lasa",
+    "shape": "Leaf_1",
+    "beta_scale": "10",
+    "latent_dim": 2,
+    "hidden_dim": 256,
+    "num_queries_answered": 700,
+    "latent_metrics": {
+        "MSE_Error": 8.8444109375,
+        "Radial_Error": 1.4715607166290283,
+        "Max_Radial": 14.250661849975586,
+        "MSE_Mean": 8.8444109375,
+        "MSE_Std": 0.0,
+        "Radial_Mean": 1.4715607166290283,
+        "Radial_Std": 1.4242957830429077
+    },
+    "ambient_metrics": {
+        "Goal_MSE": 6.623074384260695,
+        "Imitation_MSE": 29.68416943539294,
+        "Imitation_MSE_ArcLength": 5.795002203749091,
+        "Goal_Ori_Angle_deg": 2.285013011782249,
+        "Imitation_Ori_Angle_deg": 4.947406244961328,
+        "Goal_MSE_Std": 21.626888979447706,
+        "Imitation_MSE_Std": 22.661780737002303,
+        "Imitation_MSE_ArcLength_Std": 9.499270637011959,
+        "Positional DTW_Distance": 15.249655589999058,
+        "Orientation DTW_Distance": 1.5904828100083017
+    },
+    "off_manifold": {
+        "samples_per_path": 200,
+        "num_paths": 700,
+        "alpha_0.25": {
+            "tau": 0.5424221429473706,
+            "paths_pct": 1.4285714626312256,
+            "points_pct": 0.09714286029338837
+        },
+        "alpha_0.5": {
+            "tau": 4.780587480803086,
+            "paths_pct": 0.0,
+            "points_pct": 0.0
+        },
+        "alpha_0.75": {
+            "tau": 9.0187528186588,
+            "paths_pct": 0.0,
+            "points_pct": 0.0
+        }
+    }
+}
